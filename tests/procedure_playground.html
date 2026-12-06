@@ -44,6 +44,7 @@
         <button id="text_number" onclick="addTextNumber()">Add text/number input</button>
         <button id="boolean" onclick="addBoolean()">Add boolean input</button>
         <button id="command" onclick="addCommand()">Add branch</button>
+        <button id="upvar" onclick="addUpvar()">Add upvar</button>
         <button id="label" onclick="addLabel()">Add label</button>
         <button id="cancelButton" onclick="cancel()">cancel</button>
         <button id="okButton" onclick="applyMutation()">ok</button>
@@ -233,6 +234,10 @@
 
     function addCommand() {
       mutationRoot.addCommandExternal();
+    }
+
+    function addUpvar() {
+      mutationRoot.addUpvarExternal();
     }
 
     function removeRandomInput() {

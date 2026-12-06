@@ -37,7 +37,7 @@ Blockly.ScratchBlocks.ProcedureUtils = Blockly.ScratchBlocks.ProcedureUtils || {
 
 Blockly.ScratchBlocks.ProcedureUtils.REARRANGEABLE_INPUTS = true;
 
-Blockly.ScratchBlocks.ProcedureUtils.VALID_ARGUMENTS = ['n', 's', 'a', 'C', 'p', 'c', 'b', 'e'];
+Blockly.ScratchBlocks.ProcedureUtils.VALID_ARGUMENTS = ['n', 's', 'a', 'C', 'p', 'c', 'b', 'e', 'u'];
 
 Blockly.ScratchBlocks.ProcedureUtils.ARGUMENT_BLOCK_MAPPINGS =  {
   n: 'math_number',
@@ -46,7 +46,8 @@ Blockly.ScratchBlocks.ProcedureUtils.ARGUMENT_BLOCK_MAPPINGS =  {
   C: 'colour_picker',
   p: 'note',
   b: 'checkbox',
-  e: null
+  e: null,
+  u: 'argument_reporter_upvar'
 };
 
 Blockly.ScratchBlocks.ProcedureUtils.ARGUMENTS = {
@@ -97,6 +98,12 @@ Blockly.ScratchBlocks.ProcedureUtils.ARGUMENTS = {
     displayName: 'branch',
     procCodeId: ' %c',
     argumentIdKey: 'SUBSTACK'
+  },
+  "upvar": {
+    getDefault: () => '',
+    displayName: 'upvar',
+    procCodeId: ' %u',
+    argumentIdKey: ''
   },
 };
 
@@ -395,7 +402,7 @@ Blockly.ScratchBlocks.ProcedureUtils.createAllInputs_ = function(connectionMap) 
   const VALID_ARGS = Blockly.ScratchBlocks.ProcedureUtils.VALID_ARGUMENTS;
 
   // Split the proc into components, by %n, %b, and %s (ignoring escaped)
-  var procComponents = this.procCode_.split(REARRANGEABLE_INPUTS ? /(?=[^\\]%[bsnaCpcel])/ : /(?=[^\\]%[bsnaCpcel])/);
+  var procComponents = this.procCode_.split(REARRANGEABLE_INPUTS ? /(?=[^\\]%[bsnaCpcelu])/ : /(?=[^\\]%[bsnaCpcelu])/);
   procComponents = procComponents.map(function(c) {
     return c.trim(); // Strip whitespace.
   });
@@ -508,7 +515,7 @@ Blockly.ScratchBlocks.ProcedureUtils.addLabelEditor_ = function(text) {
  * @private
  * @this Blockly.Block
  */
-Blockly.ScratchBlocks.ProcedureUtils.buildShadowDom_ = function(type) {
+Blockly.ScratchBlocks.ProcedureUtils.buildShadowDom_ = function(type, displayName) {
   if (type === 'e') return;
 
   var ARGUMENTS = Blockly.ScratchBlocks.ProcedureUtils.ARGUMENTS;
@@ -544,6 +551,11 @@ Blockly.ScratchBlocks.ProcedureUtils.buildShadowDom_ = function(type) {
       var fieldName = 'CHECKBOX';
       var fieldValue = false;
       break;
+    case 'u':
+      var shadowType = 'argument_reporter_upvar';
+      var fieldName = 'VALUE';
+      var fieldValue = displayName;
+      break;
   }
 
   shadowDom.setAttribute('type', shadowType);
@@ -561,7 +573,7 @@ Blockly.ScratchBlocks.ProcedureUtils.buildShadowDom_ = function(type) {
  * @this Blockly.Block
  */
 Blockly.ScratchBlocks.ProcedureUtils.attachShadow_ = function(input,
-    argumentType) {
+    argumentType, displayName) {
   var ARGUMENTS = Blockly.ScratchBlocks.ProcedureUtils.ARGUMENTS;
   var blockType = Blockly.ScratchBlocks.ProcedureUtils.ARGUMENT_BLOCK_MAPPINGS[argumentType];
   if (blockType) {
@@ -586,6 +598,9 @@ Blockly.ScratchBlocks.ProcedureUtils.attachShadow_ = function(input,
           break;
         case 'b':
           newBlock.setFieldValue(false, 'CHECKBOX');
+          break;
+        case 'u':
+          newBlock.setFieldValue(displayName, 'VALUE');
           break;
       }
 
@@ -630,6 +645,8 @@ Blockly.ScratchBlocks.ProcedureUtils.createArgumentReporter_ = function(
     case 'c':
       var blockType = 'argument_reporter_command';
       break;
+    case 'u':
+      var blockType = 'argument_reporter_upvar';
   }
   Blockly.Events.disable();
   try {
@@ -675,6 +692,10 @@ Blockly.ScratchBlocks.ProcedureUtils.populateArgumentOnCaller_ = function(type,
     oldShadow = saveInfo['shadow'];
   }
 
+  var workspaceToSearch = this.workspace.isFlyout ? this.workspace.targetWorkspace : this.workspace;
+  var displayName = Blockly.Procedures.getPrototypeBlock(this.getProcCode(), workspaceToSearch)?.displayNames_?.[index];
+  console.log(this.getProcCode());
+
   if (connectionMap && oldBlock) {
     // Reattach the old block and shadow DOM.
     connectionMap[input.name] = null;
@@ -684,11 +705,11 @@ Blockly.ScratchBlocks.ProcedureUtils.populateArgumentOnCaller_ = function(type,
       oldBlock.outputConnection.connect(input.connection);
     }
     if (type != 'c' && this.generateShadows_) {
-      var shadowDom = oldShadow || this.buildShadowDom_(type);
+      var shadowDom = oldShadow || this.buildShadowDom_(type, displayName);
       input.connection.setShadowDom(shadowDom);
     }
   } else if (this.generateShadows_) {
-    this.attachShadow_(input, type);
+    this.attachShadow_(input, type, displayName);
   }
 };
 
@@ -809,6 +830,9 @@ Blockly.ScratchBlocks.ProcedureUtils.checkOldTypeMatches_ = function(oldBlock,
   if (type == 'c' && oldBlock.type == 'argument_reporter_command') {
     return true;
   }
+  if (type == 'u' && oldBlock.type == 'argument_reporter_upvar') {
+    return true;
+  }
   return false;
 };
 
@@ -841,7 +865,11 @@ Blockly.ScratchBlocks.ProcedureUtils.createArgumentEditor_ = function(
         var newBlock = this.workspace.newBlock('argument_editor_boolean');
         break;
       case 'c':
-        var newBlock = this.workspace.newBlock('argument_editor_command')
+        var newBlock = this.workspace.newBlock('argument_editor_command');
+        break;
+      case 'u':
+        var newBlock = this.workspace.newBlock('argument_editor_upvar');
+        break;
     }
     newBlock.setFieldValue(displayName, 'TEXT');
 
@@ -901,8 +929,10 @@ Blockly.ScratchBlocks.ProcedureUtils.updateDeclarationProcCode_ = function(prefi
           this.procCode_ += '%b';
           break;
         case 'argument_editor_command':
-          this.procCode_ += "%c";
+          this.procCode_ += '%c';
           break;
+        case 'argument_editor_upvar':
+          this.procCode_ += '%u';
       }
     } else {
       throw new Error(
@@ -972,6 +1002,10 @@ Blockly.ScratchBlocks.ProcedureUtils.addBooleanExternal = function() {
 
 Blockly.ScratchBlocks.ProcedureUtils.addCommandExternal = function () {
   Blockly.ScratchBlocks.ProcedureUtils._addExternalArgument.call(this, 'branch');
+};
+
+Blockly.ScratchBlocks.ProcedureUtils.addUpvarExternal = function () {
+  Blockly.ScratchBlocks.ProcedureUtils._addExternalArgument.call(this, 'upvar');
 };
 
 /**
@@ -1471,6 +1505,7 @@ Blockly.Blocks['procedures_declaration'] = {
   addLabelExternal: Blockly.ScratchBlocks.ProcedureUtils.addLabelExternal,
   addBooleanExternal: Blockly.ScratchBlocks.ProcedureUtils.addBooleanExternal,
   addCommandExternal: Blockly.ScratchBlocks.ProcedureUtils.addCommandExternal,
+  addUpvarExternal: Blockly.ScratchBlocks.ProcedureUtils.addUpvarExternal,
   addArgumentExternal: Blockly.ScratchBlocks.ProcedureUtils.addArgumentExternal,
   onChangeFn: Blockly.ScratchBlocks.ProcedureUtils.updateDeclarationProcCode_,
 
@@ -1506,7 +1541,7 @@ Blockly.Blocks['argument_reporter_string_number'] = {
         }
       ],
       "canDragDuplicate": true,
-      "extensions": ["colours_more", "output_number", "output_any", "procedure_custom_color"]
+      "extensions": ["colours_more", "output_any", "procedure_custom_color"]
     });
   }
 };
@@ -1528,6 +1563,22 @@ Blockly.Blocks['argument_reporter_command'] = {
   updateDisplay_: Blockly.ScratchBlocks.ProcedureUtils.argumentReporterUpdateDisplay,
   mutationToDom: Blockly.ScratchBlocks.ProcedureUtils.argumentReporterMutationToDom,
   domToMutation: Blockly.ScratchBlocks.ProcedureUtils.argumentReporterDomToMutation
+};
+
+Blockly.Blocks['argument_reporter_upvar'] = {
+  init: function() {
+    this.jsonInit({ "message0": " %1",
+      "args0": [
+        {
+          "type": "field_label_serializable",
+          "name": "VALUE",
+          "text": ""
+        }
+      ],
+      "canDragDuplicate": true,
+      "extensions": ["colours_more", "output_any"]
+    });
+  }
 };
 
 Blockly.Blocks['argument_editor_boolean'] = {
@@ -1558,7 +1609,7 @@ Blockly.Blocks['argument_editor_string_number'] = {
           "text": "foo"
         }
       ],
-      "extensions": ["colours_textfield", "output_number", "output_string"]
+      "extensions": ["colours_textfield", "output_any"]
     });
   },
   // Exist on declaration and arguments editors, with different implementations.
@@ -1582,6 +1633,24 @@ Blockly.Blocks['argument_editor_command'] = {
     });
 
     this.previousConnection.setCheck('argumentReporterCommand');
+  },
+  // Exist on declaration and arguments editors, with different implementations.
+  removeFieldCallback: Blockly.ScratchBlocks.ProcedureUtils.removeArgumentCallback_,
+  shiftFieldCallback: Blockly.ScratchBlocks.ProcedureUtils.shiftArgumentCallback_
+};
+
+Blockly.Blocks['argument_editor_upvar'] = {
+  init: function() {
+    this.jsonInit({ "message0": " %1",
+      "args0": [
+        {
+          "type": "field_input_removable",
+          "name": "TEXT",
+          "text": "foo"
+        }
+      ],
+      "extensions": ["colours_more", "output_any"]
+    });
   },
   // Exist on declaration and arguments editors, with different implementations.
   removeFieldCallback: Blockly.ScratchBlocks.ProcedureUtils.removeArgumentCallback_,

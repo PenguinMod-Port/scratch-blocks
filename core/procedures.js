@@ -412,7 +412,7 @@ Blockly.Procedures.mutateCallersAndPrototype = function(name, ws, mutation) {
   if (defineBlock && prototypeBlock) {
     var callers = Blockly.Procedures.getCallers(name,
         defineBlock.workspace, defineBlock, true /* allowRecursive */);
-    callers.push(prototypeBlock);
+    callers.unshift(prototypeBlock);
     Blockly.Events.setGroup(true);
     for (var i = 0, caller; caller = callers[i]; i++) {
       var oldMutationDom = caller.mutationToDom();
@@ -665,7 +665,7 @@ Blockly.Procedures.externalProcedureDefCallback = function(/** mutator, callback
  * @public
  */
 Blockly.Procedures.beforeEditCallback = function(/** block */) {
-  alert('Editor must be override Blockly.Procedures.beforeEditCallback');
+  // alert('Editor must be override Blockly.Procedures.beforeEditCallback');
 }
 
 /**
