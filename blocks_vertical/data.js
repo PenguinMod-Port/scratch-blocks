@@ -1014,13 +1014,13 @@ Blockly.Constants.Data.CUSTOM_CONTEXT_MENU_EXTENSION_MIXIN = {
         text: Blockly.Msg.RENAME_VARIABLE,
         enabled: true,
         callback: Blockly.Constants.Data.RENAME_OPTION_CALLBACK_FACTORY(this,
-            fieldName)
+            field.name)
       };
       var deleteOption = {
         text: Blockly.Msg.DELETE_VARIABLE.replace('%1', currentVarName),
         enabled: true,
         callback: Blockly.Constants.Data.DELETE_OPTION_CALLBACK_FACTORY(this,
-            fieldName)
+            field.name)
       };
       options.push(renameOption);
       options.push(deleteOption);
