@@ -379,7 +379,6 @@ Blockly.ScratchBlocks.ProcedureUtils.removeAllInputs_ = function() {
     input.dispose();
   }
   this.inputList = [];
-  this.appendDummyInput("DUMMY")
 };
 
 /**
@@ -440,6 +439,10 @@ Blockly.ScratchBlocks.ProcedureUtils.createAllInputs_ = function(connectionMap) 
       }
     }
     this.addProcedureLabel_(labelText.replace(/\\%/, "%"));
+  }
+
+  if (argumentCount === 0) {
+    this.appendDummyInput('DUMMY');
   }
 
   if (REARRANGEABLE_INPUTS) {
