@@ -522,6 +522,7 @@ Blockly.Msg.PM_SENSING_OBJECT_TOUCHING_CLONE = '%1 touching clone of %2?';
 Blockly.Msg.PM_SENSING_OBJECT_TOUCHING_OBJECT = '%1 touching %2?';
 Blockly.Msg.PM_SENSING_OPERATING_SYSTEM = 'operating system';
 Blockly.Msg.PM_SENSING_REGEX_TEST = 'test regex %2 %3 with text %1';
+Blockly.Msg.PM_SENSING_SETDRAGGABLE = 'set draggable to %1';
 Blockly.Msg.PM_SENSING_SET_OF = 'set %1 of %2 to %3';
 Blockly.Msg.PM_SENSING_SET_OF_BACKDROP = 'backdrop';
 Blockly.Msg.PM_SENSING_SET_OF_COSTUME = 'costume';

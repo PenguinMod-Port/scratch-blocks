@@ -1175,4 +1175,4 @@ Blockly.Blocks["looks_setSpriteVisible"] = {
       "extensions": ["colours_looks", "shape_statement"]
     })
   }
-}
+};

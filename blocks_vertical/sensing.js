@@ -1131,3 +1131,20 @@ Blockly.Blocks['sensing_sprites'] = {
     });
   }
 };
+
+Blockly.Blocks["sensing_setSpriteDraggable"] = {
+  init: function() {
+    this.jsonInit({
+      "message0": Blockly.Msg.PM_SENSING_SETDRAGGABLE,
+      "args0": [
+        {
+          "type": "input_value",
+          "name": "DRAGGABLE",
+          "check": "Boolean"
+        }
+      ],
+      "category": Blockly.Categories.looks,
+      "extensions": ["colours_sensing", "shape_statement"]
+    })
+  }
+};

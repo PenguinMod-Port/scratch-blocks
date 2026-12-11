@@ -862,6 +862,11 @@ Blockly.Blocks.defaultToolbox = '<xml id="toolbox-categories" style="display: no
       '</value>' +
     '</block>' +
     '<block type="sensing_sprites" />' +
+    '<block type="sensing_setSpriteDraggable">' +
+      '<value name="DRAGGABLE">' +
+        '<shadow type="checkbox" />' +
+      '</value>' +
+    '</block>' +
   '</category>' +
   '<category name="%{BKY_CATEGORY_OPERATORS}" id="operators" colour="#40BF4A">' +
     '<block type="operator_add" id="operator_add">' +
