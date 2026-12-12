@@ -309,7 +309,7 @@ Blockly.Procedures.flyoutCategory = function(workspace) {
       // </block>
       var block = goog.dom.createDom('block');
       block.setAttribute('type', 'procedures_call');
-      block.setAttribute('inline', !mutation.getAttribute('external'));
+      block.setAttribute('inline', mutation.hasAttribute('external') ? !mutation.getAttribute('external') : true);
       block.setAttribute('gap', 12);
       block.appendChild(mutation);
 
