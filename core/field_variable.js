@@ -220,7 +220,7 @@ Blockly.FieldVariable.prototype.setValue = function(id) {
   if (this.sourceBlock_ && Blockly.Events.isEnabled()) {
     var oldValue = this.variable_ ? this.variable_.getId() : null;
     Blockly.Events.fire(new Blockly.Events.BlockChange(
-        this.sourceBlock_, 'field', this.name, oldValue, id));
+        this.sourceBlock_, 'field', this.name, oldValue, id, type));
   }
   this.variable_ = variable;
   this.value_ = id;
