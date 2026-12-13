@@ -74,10 +74,11 @@ Blockly.Events.BlockBase.prototype.fromJson = function(json) {
  * @param {?string} name Name of input or field affected, or null.
  * @param {*} oldValue Previous value of element.
  * @param {*} newValue New value of element.
+ * @param {string} opt_type Type of the new value (if applicable).
  * @extends {Blockly.Events.BlockBase}
  * @constructor
  */
-Blockly.Events.Change = function(block, element, name, oldValue, newValue) {
+Blockly.Events.Change = function(block, element, name, oldValue, newValue, opt_type) {
   if (!block) {
     return;  // Blank event to be populated by fromJson.
   }
@@ -86,6 +87,7 @@ Blockly.Events.Change = function(block, element, name, oldValue, newValue) {
   this.name = name;
   this.oldValue = oldValue;
   this.newValue = newValue;
+  this.type_ = opt_type
 };
 goog.inherits(Blockly.Events.Change, Blockly.Events.BlockBase);
 
@@ -118,6 +120,9 @@ Blockly.Events.Change.prototype.toJson = function() {
     json['name'] = this.name;
   }
   json['newValue'] = this.newValue;
+  if (this.type_) {
+    json['type_'] = this.type_;
+  }
   return json;
 };
 
@@ -130,6 +135,7 @@ Blockly.Events.Change.prototype.fromJson = function(json) {
   this.element = json['element'];
   this.name = json['name'];
   this.newValue = json['newValue'];
+  this.type_ = json['type_'];
 };
 
 /**
