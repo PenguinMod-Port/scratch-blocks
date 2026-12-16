@@ -1201,8 +1201,8 @@ Blockly.BlockSvg.prototype.setDeleteStyle = function(enable) {
  * Change the colour of a block.
  * @param {number|string} colour HSV hue value, or #RRGGBB string.
  */
-Blockly.BlockSvg.prototype.setColour = function(colour) {
-  Blockly.BlockSvg.superClass_.setColour.call(this, colour);
+Blockly.BlockSvg.prototype.setColour = function(colour, textColour) {
+  Blockly.BlockSvg.superClass_.setColour.call(this, colour, textColour);
 
   if (this.rendered) {
     this.updateColour();

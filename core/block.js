@@ -223,6 +223,13 @@ Blockly.Block.prototype.data = null;
  * @type {string}
  * @private
  */
+Blockly.Block.prototype.baseColour_ = '#FF0000';
+
+/**
+ * Colour of the block in '#RRGGBB' format.
+ * @type {string}
+ * @private
+ */
 Blockly.Block.prototype.colour_ = '#FF0000';
 
 /**
@@ -245,6 +252,20 @@ Blockly.Block.prototype.colourTertiary_ = '#FF0000';
  * @private
  */
 Blockly.Block.prototype.colourQuaternary = '#FF0000';
+
+/**
+ * Text colour of the block in '#RRGGBB' format.
+ * @type {string}
+ * @private
+ */
+Blockly.Block.prototype.baseTextColour_ = '#FFFFFF';
+
+/**
+ * Text colour of the block in '#RRGGBB' format.
+ * @type {string}
+ * @private
+ */
+Blockly.Block.prototype.textColour = '#FFFFFF';
 
 /**
  * Fill colour used to override default shadow colour behaviour.
@@ -900,13 +921,17 @@ Blockly.Block.prototype.makeColour_ = function(colour) {
  * Change the colour of a block, and optional secondary/teriarty colours.
  * @param {number|string} colour HSV hue value, or #RRGGBB string.
  */
-Blockly.Block.prototype.setColour = function(colour) {
+Blockly.Block.prototype.setColour = function(colour, textColour = this.baseTextColour_) {
   const baseColour = this.makeColour_(colour);
-  const colours = Blockly.Block.colourModifier(baseColour);
+  const baseTextColour = this.makeColour_(textColour);
+  const colours = Blockly.Block.colourModifier(baseColour, textColour);
+  this.baseColour_ = baseColour;
   this.colour_ = colours[0];
   this.colourSecondary_ = colours[1];
   this.colourTertiary_ = colours[2];
   this.colourQuaternary_ = colours[3];
+  this.baseTextColour_ = baseTextColour;
+  this.textColour = colours[4];
   if (this.rendered) {
     this.updateColour();
   }
@@ -915,9 +940,10 @@ Blockly.Block.prototype.setColour = function(colour) {
 /**
  * to be overriden by gui
  * @param {string} colour
- * @returns {[string, string, string, string]}
+ * @param {string} textColour
+ * @returns {[string, string, string, string, string]}
  */
-Blockly.Block.colourModifier = function(colour) {
+Blockly.Block.colourModifier = function(colour, textColour) {
   const contrast = (c, amt) => {
     const hsl = goog.color.hexToHsl(c);
     hsl[2] /= amt;
@@ -933,6 +959,7 @@ Blockly.Block.colourModifier = function(colour) {
     contrast(colour, 1.1),
     contrast(colour, 1.2),
     contrast(colour, 1.2),
+    textColour
   ];
 }
 
@@ -941,10 +968,7 @@ Blockly.Block.colourModifier = function(colour) {
  * @param {number|string} colour HSV hue value, or #RRGGBB string.
  */
 Blockly.Block.prototype.setTextColour = function(colour) {
-  this.textColour = Blockly.Block.textColourModifier(this.makeColour_(colour));
-  if (this.rendered) {
-    this.updateColour();
-  }
+  this.setColour(this.baseColour_, colour);
 };
 
 /**

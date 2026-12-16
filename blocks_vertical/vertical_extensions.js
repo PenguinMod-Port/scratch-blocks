@@ -51,9 +51,9 @@ Blockly.ScratchBlocks.VerticalExtensions.colourHelper = function(category) {
  * Extension to set the colours of a text field, which are all the same.
  */
 Blockly.ScratchBlocks.VerticalExtensions.COLOUR_TEXTFIELD = function() {
-  this.setColourFromRawValues_(Blockly.Colours.textField);
+  this.setColour(Blockly.Colours.textField, Blockly.Colours.textFieldText);
   this.setShadowColour(Blockly.Colours.textField);
-  this.setTextColour(Blockly.Colours.textFieldText);
+  console.log(this);
 };
 
 /**
