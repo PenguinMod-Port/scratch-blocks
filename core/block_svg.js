@@ -802,11 +802,15 @@ Blockly.BlockSvg.prototype.showContextMenu_ = function(e) {
         menuOptions.push(Blockly.ContextMenu.separator());
       }
 
-      var xml = Blockly.Xml.blockToDom(block).outerHTML;
+      var xml = Blockly.Xml.blockToDom(block).outerHTML
+        .replace(/\s+id="[^"]*"/g, '');
       var isPinned = Blockly.BlockSvg.PINS.find((pinXml) => {
-        var cleansed = pinXml.replace(/pin-(?:builtin|custom)="[^"]+"/g, '');
+        var cleansed = pinXml
+          .replace(/pin-(?:builtin|custom)="[^"]+"/g, '')
+          .replace(/\s+id="[^"]*"/g, '');
         return cleansed === xml;
       });
+
       if (isPinned) {
         menuOptions.push(Blockly.ContextMenu.movePinTopOption(block));
         menuOptions.push(Blockly.ContextMenu.movePinBottomOption(block));
