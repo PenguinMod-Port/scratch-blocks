@@ -30,6 +30,7 @@ import './ui_events.js';
 import './flyout_horizontal.js';
 import './touch.js';
 import './flyout_vertical.js';
+import './contextmenu.js';
 import '../closure-library/closure/goog/dom/dom.js';
 import '../closure-library/closure/goog/dom/tagname.js';
 import '../closure-library/closure/goog/events/events.js';
@@ -78,6 +79,15 @@ Blockly.Toolbox = function(workspace) {
    */
   this.toolboxPosition = workspace.options.toolboxPosition;
 
+};
+
+Blockly.Toolbox.menus_ = new Map();
+Blockly.Toolbox.registerMenu = function(menu_name, menu_options, opt_should_merge) {
+  if (Blockly.Toolbox.menus_.has(menu_name) && opt_should_merge) {
+    Blockly.Toolbox.menus_.set(menu_name, Blockly.Toolbox.menus_.concat(menu_options));
+    return;
+  }
+  Blockly.Toolbox.menus_.set(menu_name, menu_options);
 };
 
 Blockly.Toolbox.TWO_COLUMNS = false;
@@ -570,10 +580,17 @@ Blockly.Toolbox.prototype.selectCategoryById = function(id) {
  */
 Blockly.Toolbox.prototype.setSelectedItemFactory = function(item) {
   var selectedItem = item;
-  return function() {
-    if (!this.workspace_.isDragging()) {
-      this.setSelectedItem(selectedItem);
-      Blockly.Touch.clearTouchIdentifier();
+  return function(e) {
+    switch (e.button) {
+      case 2:
+        var menu_options = item.getMenuOptions();
+        if (!menu_options) break;
+        Blockly.ContextMenu.show(e, menu_options, this.RTL);
+        break;
+      default:
+        if (this.workspace_.isDragging()) break;
+        this.setSelectedItem(selectedItem);
+        Blockly.Touch.clearTouchIdentifier();
     }
   };
 };
@@ -611,7 +628,7 @@ Blockly.Toolbox.prototype.handleCategoryDrag = function (event) {
     /* drag visual */
     dragger.style.left = `${moveEvent.clientX - offsetX}px`;
     dragger.style.top = `${moveEvent.clientY - offsetY}px`;
- 
+
     // Auto scroll if dragger is near the top/bottom of the list.
     var scrollZoneSize = 40;
     var bounds = this.HtmlDiv.getBoundingClientRect();
@@ -832,6 +849,21 @@ Blockly.Toolbox.Category = function(parent, parentHtml, domTree) {
   this.showStatusButton_ = domTree.getAttribute('showStatusButton');
   this.contents_ = [];
   this.blockCount_ = 0;
+
+  var menu_choice = domTree.getAttribute('options');
+  var options = Blockly.Toolbox.menus_.get(menu_choice);
+  if (options) {
+    this.menuOptions_ = [];
+    for (let option of options)
+      this.menuOptions_.push({
+        text: option.text,
+        enabled: option.enabled,
+        callback: option.callback.bind(null, this.id_)
+        // Otherwise it just gives back a useless Action event.
+        // This makes it give the category id, instead.
+      });
+  }
+
   if (!this.custom_) {
     this.parseContents_(domTree);
   }
@@ -849,6 +881,14 @@ Blockly.Toolbox.Category.prototype.dispose = function() {
   this.parent_ = null;
   this.parentHtml_ = null;
   this.contents_ = null;
+};
+
+/**
+ * Gives back a list of menu options for Blockly.ContextMenu
+ * @returns {Object[]}
+ */
+Blockly.Toolbox.Category.prototype.getMenuOptions = function() {
+  return this.menuOptions_;
 };
 
 /**
@@ -1068,7 +1108,7 @@ Blockly.Toolbox.Category.getBlockCategoryIdQuirky = function (block) {
 
 /**
  * Updates the corresponding category block counter after a Blockly event.
- * 
+ *
  * @param {Blockly.Events} event The event emitted by the workspace.
  * @param {Blockly.Workspace} workspace The workspace this event was trigged in.
  */
