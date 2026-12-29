@@ -88,6 +88,7 @@ Blockly.FieldExpandable.prototype.init = function() {
       'height': this.size_.height / 1.5,
       'xlink:href': Blockly.FieldExpandable.ADD_IMAGE,
       'href': Blockly.FieldExpandable.ADD_IMAGE,
+      'filter': Blockly.Colours.tintFilter(this.sourceBlock_.textColour)
     }, addGroup);
     Blockly.bindEventWithChecks_(addGroup, 'mouseup', this, () => !this.sourceBlock_.isInFlyout && !this.sourceBlock_.workspace.isDragging() && this.setValue(Number(this.getValue()) + 1));
     this.fieldGroup_.insertBefore(addGroup, this.textElement_);
@@ -111,6 +112,7 @@ Blockly.FieldExpandable.prototype.init = function() {
       'height': this.size_.height / 1.5,
       'xlink:href': Blockly.FieldExpandable.REMOVE_IMAGE,
       'href': Blockly.FieldExpandable.REMOVE_IMAGE,
+      'filter': Blockly.Colours.tintFilter(this.sourceBlock_.textColour)
     }, removeGroup);
     Blockly.bindEventWithChecks_(removeGroup, 'mouseup', this, () => !this.sourceBlock_.isInFlyout && !this.sourceBlock_.workspace.isDragging() && this.setValue(Number(this.getValue()) - 1));
     this.fieldGroup_.insertBefore(removeGroup, this.textElement_);
