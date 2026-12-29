@@ -885,6 +885,7 @@ Blockly.Block.prototype.getShadowColour = function() {
  */
 Blockly.Block.prototype.setShadowColour = function(colour) {
   this.shadowColour_ = this.makeColour_(colour);
+  this.textColour = this.baseTextColour_;
   if (this.rendered) {
     this.updateColour();
   }
@@ -895,6 +896,7 @@ Blockly.Block.prototype.setShadowColour = function(colour) {
  */
 Blockly.Block.prototype.clearShadowColour = function() {
   this.shadowColour_ = null;
+  this.setColour(this.baseColour_);
   if (this.rendered) {
     this.updateColour();
   }

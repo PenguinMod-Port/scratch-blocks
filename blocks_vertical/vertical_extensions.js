@@ -53,7 +53,6 @@ Blockly.ScratchBlocks.VerticalExtensions.colourHelper = function(category) {
 Blockly.ScratchBlocks.VerticalExtensions.COLOUR_TEXTFIELD = function() {
   this.setColour(Blockly.Colours.textField, Blockly.Colours.textFieldText);
   this.setShadowColour(Blockly.Colours.textField);
-  console.log(this);
 };
 
 /**
